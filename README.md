@@ -14,7 +14,7 @@ It lets you configure an Ant-style pattern to find your TAP files. The plugin sc
 matching files and creates test result views in Jenkins.
 
 The TAP plugin depends on [tap4j](https://github.com/tupilabs/tap4j), a TAP implementation
-for Java, and the [Jenkins JUnit plugin](https://plugins.jenkins.io/junit/).
+for Java, and on the [Jenkins JUnit plugin](https://plugins.jenkins.io/junit/).
 
 > [!NOTE]
 > You may get errors if the JUnit plugin is not active in your Jenkins instance.
@@ -199,12 +199,6 @@ EOF
    for further details). To make sure your TAP report is considered for inclusion use e.g. the file name suffix `.tap` (
    so instead of a file named `report` use `report.tap`).
 
-## Sponsors
-
-![](docs/images/logo1.png)
-
-For commercial support, please get contact us via [@tupilabs.com](https://bsky.app/profile/tupilabs.com) at BlueSky.
-
 ## Resources
 
 1. This plug-in is going to be part of "Make your tests speak TAP" presentation in [JCertif](http://www.jcertif.com/)
@@ -218,7 +212,7 @@ For commercial support, please get contact us via [@tupilabs.com](https://bsky.a
 5. [Test Anything Protocol](http://www.testanything.org/) (official webpage).
 6. [Performance tests with phantomjs and yslow](http://www.slideshare.net/guest94ab56d/2013-0717continuous-performancemonitoringwithjenkins)
    (uses the plug-in for plotting the TAP results)
-7. [TAP Plugin for Matlab](http://www.mathworks.com/help/matlab/ref/matlab.unittest.plugins.tapplugin-class.html)
+7. [TAP Plugin for MATLAB](http://www.mathworks.com/help/matlab/ref/matlab.unittest.plugins.tapplugin-class.html)
 
 ### JCertif 2011
 
@@ -286,3 +280,13 @@ EOF
 
 done ;
 ```
+
+## Sponsors
+
+<p align="center">
+    <a href="https://tupilabs.github.io/">
+        <img src="./docs/images/logo1.png" alt="TupiLabs" width="50%" />
+    </a>
+</p>
+
+For commercial support, please get contact us via [@tupilabs](https://bsky.app/profile/tupilabs.com).
