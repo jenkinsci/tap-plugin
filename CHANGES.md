@@ -2,6 +2,7 @@
 
 ## Version 2.5.1 (2026/??/??)
 
+- build(deps): bump org.jenkins-ci.plugins:plugin from 6.2250.va_d01d559a_209 to 6.2268.v7f93f89e0e95 #197
 - build(deps-dev): bump org.seleniumhq.selenium:selenium-java from 4.52.0 to 4.55.0 #192 #193 #194
 
 ## Version 2.5.0 (2026/11/15)
