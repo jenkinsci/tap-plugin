@@ -182,8 +182,12 @@ public class TapStreamResult extends TabulatedResult {
         return failedTests;
     }
 
+    /**
+     * @return the duration of all tests in seconds, as expected by Jenkins
+     */
+    @Override
     public float getDuration() {
-        return this.tapResult.getDuration();
+        return this.tapResult.getDuration() / 1000;
     }
 
     @Override

@@ -309,6 +309,9 @@ public class TapResult implements ModelObject, Serializable {
         return total;
     }
 
+    /**
+     * @return the sum of the <code>duration_ms</code> values in milliseconds
+     */
     public float getDuration() {
         return duration;
     }
