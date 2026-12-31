@@ -27,6 +27,7 @@ import edu.umd.cs.findbugs.annotations.NonNull;
 import hudson.FilePath;
 import hudson.model.Run;
 import org.apache.commons.io.FileUtils;
+import org.tap4j.model.BailOut;
 import org.tap4j.model.Plan;
 import org.tap4j.model.TestResult;
 import org.tap4j.model.TestSet;
@@ -220,7 +221,9 @@ public class TapParser {
         } else {
             TestSet result = originalSet;
             while (hasSingleParent(result)) {
-                result = result.getTestResults().get(0).getSubtest();
+                final TestSet subtest = result.getTestResults().get(0).getSubtest();
+                result.getBailOuts().forEach(subtest::addBailOut);
+                result = subtest;
             }
             return result;
         }
@@ -233,11 +236,15 @@ public class TapParser {
             TestSet result = new TestSet();
             final List<TestResult> resultsToProcess =
                 new LinkedList<>(originalSet.getTestResults());
+            final List<BailOut> bailOuts = new LinkedList<>(originalSet.getBailOuts());
 
             int testIndex = 1;
             while (!resultsToProcess.isEmpty()) {
                 final TestResult actualTestResult = resultsToProcess.remove(0);
                 TestSet subtests = actualTestResult.getSubtest();
+                if (subtests != null) {
+                    bailOuts.addAll(subtests.getBailOuts());
+                }
                 if (subtests == null || subtests.getNumberOfTestResults() == 0) {
                     actualTestResult.setTestNumber(testIndex++);
                     result.addTestResult(actualTestResult);
@@ -264,8 +271,23 @@ public class TapParser {
                     }
                 }
             }
+            bailOuts.forEach(result::addBailOut);
+            result.setPlan(getFlattenedPlan(originalSet, result.getNumberOfTestResults()));
             return result;
         }
+    }
+
+    /**
+     * Adapts the plan to the number of flattened tests, so that it still tells how many top level tests are missing.
+     */
+    private static Plan getFlattenedPlan(TestSet originalSet, int flattenedCount) {
+        final Plan plan = originalSet.getPlan();
+        if (plan == null || plan.isSkip()) {
+            return plan;
+        }
+        final int planned = plan.getLastTestNumber() - plan.getInitialTestNumber() + 1;
+        final int missing = planned - originalSet.getNumberOfTestResults();
+        return new Plan(1, flattenedCount + missing);
     }
 
     private boolean hasSingleParent(TestSet testSet) {
