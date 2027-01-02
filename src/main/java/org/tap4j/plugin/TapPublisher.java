@@ -53,6 +53,7 @@ import org.tap4j.model.Plan;
 import org.tap4j.model.TestSet;
 import org.tap4j.plugin.model.TestSetMap;
 import org.tap4j.plugin.util.Constants;
+import org.tap4j.plugin.util.PipelineUtil;
 
 import java.io.File;
 import java.io.IOException;
@@ -333,7 +334,7 @@ public class TapPublisher extends Recorder implements MatrixAggregatable, Simple
             if (reports.length == 0) {
                 if (this.getFailIfNoResults()) {
                     logger.println("Did not find any matching files. Setting build result to FAILURE.");
-                    build.setResult(Result.FAILURE);
+                    setResult(build, listener, Result.FAILURE, "Did not find any matching files");
                 } else {
                     logger.println("Did not find any matching files.");
                     // build can still continue
@@ -391,21 +392,21 @@ public class TapPublisher extends Recorder implements MatrixAggregatable, Simple
 
                 if (testResult.hasParseErrors()) {
                     listener.getLogger().println("TAP parse errors found in the build. Marking build as UNSTABLE");
-                    build.setResult(Result.UNSTABLE);
+                    setResult(build, listener, Result.UNSTABLE, "TAP parse errors found");
                 }
                 if (this.getValidateNumberOfTests()) {
                     if (!this.validateNumberOfTests(testResult.getTestSets())) {
                         listener.getLogger().println("Not all test cases were executed according to the test set plan. Marking build as UNSTABLE");
-                        build.setResult(Result.UNSTABLE);
+                        setResult(build, listener, Result.UNSTABLE, "Not all test cases were executed according to the test set plan");
                     }
                 }
                 if (testResult.getFailed() > 0) {
                     if (this.getFailedTestsMarkBuildAsFailure()) {
                         listener.getLogger().println("There are failed test cases and the job is configured to mark the build as failure. Marking build as FAILURE");
-                        build.setResult(Result.FAILURE);
+                        setResult(build, listener, Result.FAILURE, "There are failed test cases");
                     } else {
                         listener.getLogger().println("There are failed test cases. Marking build as UNSTABLE");
-                        build.setResult(Result.UNSTABLE);
+                        setResult(build, listener, Result.UNSTABLE, "There are failed test cases");
                     }
                 }
 
@@ -421,6 +422,14 @@ public class TapPublisher extends Recorder implements MatrixAggregatable, Simple
         } else {
             logger.println("Build result is not better or equal unstable. Skipping TAP publisher.");
         }
+    }
+
+    /**
+     * Sets the result of the build and, in a Pipeline, of the stage.
+     */
+    private static void setResult(Run<?, ?> build, TaskListener listener, Result result, String message) throws InterruptedException {
+        build.setResult(result);
+        PipelineUtil.addWarning(build, listener, result, message);
     }
 
     /**

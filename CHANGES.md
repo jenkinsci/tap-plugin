@@ -3,6 +3,8 @@
 ## Version 2.5.1 (2026/??/??)
 
 - [GH-156](https://github.com/jenkinsci/tap-plugin/issues/156): Show the total duration of the TAP test results in seconds instead of milliseconds #198 (thanks @user-Param)
+- [GH-183](https://github.com/jenkinsci/tap-plugin/issues/183): Mark the stage of a Pipeline, and not only the build, as unstable or failed (thanks @user-Param)
+- [GH-161](https://github.com/jenkinsci/tap-plugin/issues/161): Keep the bail outs and the test plan when the TAP result is flattened, and the bail outs when single parents are stripped (thanks @user-Param)
 - [GH-177](https://github.com/jenkinsci/tap-plugin/issues/177): Fix the download of attachments if the TAP report is in a subfolder (thanks @user-Param)
 - build(deps): bump org.jenkins-ci.plugins:plugin from 6.2250.va_d01d559a_209 to 6.2268.v7f93f89e0e95 #197
 - build(deps-dev): bump org.seleniumhq.selenium:selenium-java from 4.52.0 to 4.55.0 #192 #193 #194

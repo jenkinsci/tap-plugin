@@ -7,6 +7,7 @@ import hudson.model.FreeStyleBuild;
 import hudson.model.FreeStyleProject;
 import org.junit.Rule;
 import org.junit.Test;
+import org.jvnet.hudson.test.Issue;
 import org.jvnet.hudson.test.JenkinsRule;
 import org.jvnet.hudson.test.TestBuilder;
 import org.tap4j.plugin.TapPublisher;
@@ -71,7 +72,24 @@ public class TestStripSingleParent {
         _test(tap, 3);
     }
 
-    private void _test(final String tap, int expectedTotal) throws IOException, InterruptedException, ExecutionException {
+    @Issue("JENKINS-40944")
+    @Test
+    public void testBailOutIsKept() throws IOException, InterruptedException, ExecutionException {
+
+        final String tap =
+                "1..1\n" +
+                "  1..2\n" +
+                "  ok 1 1.1\n" +
+                "  ok 2 1.2\n" +
+                "ok 1 - 1\n" +
+                "Bail out! error\n";
+
+        TapResult testResult = _test(tap, 2);
+
+        assertEquals(1, testResult.getBailOuts());
+    }
+
+    private TapResult _test(final String tap, int expectedTotal) throws IOException, InterruptedException, ExecutionException {
         FreeStyleProject project = jenkins.createProject(FreeStyleProject.class, "strip-single-parents");
 
         project.getBuildersList().add(new TestBuilder() {
@@ -89,7 +107,7 @@ public class TestStripSingleParent {
                 true,  // failedTestsMarkBuildAsFailure
                 false, // outputTapToConsole
                 true,  // enableSubtests
-                true,  // discardOldReports
+                false, // discardOldReports
                 true,  // todoIsFailure
                 true,  // includeCommentDiagnostics
                 true,  // validateNumberOfTests
@@ -109,5 +127,7 @@ public class TestStripSingleParent {
         TapResult testResult = action.getTapResult();
 
         assertEquals(expectedTotal, testResult.getPassed());
+
+        return testResult;
     }
 }
