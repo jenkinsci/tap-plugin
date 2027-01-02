@@ -28,7 +28,6 @@ import edu.umd.cs.findbugs.annotations.Nullable;
 import hudson.FilePath;
 import hudson.model.ModelObject;
 import hudson.model.Run;
-import hudson.tasks.test.TestObject;
 import jakarta.servlet.ServletOutputStream;
 import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.lang3.BooleanUtils;
@@ -366,10 +365,17 @@ public class TapResult implements ModelObject, Serializable {
                 return;
             }
 
+            // The name comes from the request, so only accept the reports of this build. Otherwise
+            // it could point to a file outside the directory of the reports.
+            if (getTestSets().stream().noneMatch(testSet -> testSet.getFileName().equals(fileName))) {
+                sos.println("Couldn't read FilePath.");
+                return;
+            }
+
             FilePath parent = new FilePath(
                 new File(build.getRootDir(), Constants.TAP_DIR_NAME));
 
-            FilePath tapFile = parent.child(TestObject.safe(fileName));
+            FilePath tapFile = parent.child(fileName);
 
             if (!tapFile.exists()) {
                 sos.println("Couldn't read FilePath.");
